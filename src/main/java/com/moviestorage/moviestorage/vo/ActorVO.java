@@ -7,6 +7,9 @@ import org.hibernate.annotations.Comment;
 
 import java.util.Date;
 
+/**
+ * 배우 정보를 저장하는 엔티티다.
+ */
 @Entity(name = "actors")
 @Setter @Getter
 @NoArgsConstructor
@@ -38,9 +41,17 @@ public class ActorVO {
     @Column
     private String birthplace;
 
+    @Comment("작품 내 역할명")
+    @Column(length = 100)
+    private String role;
 
+    /**
+     * 배우 엔티티의 핵심 식별 정보를 문자열로 반환한다.
+     *
+     * @return 배우 요약 문자열
+     */
     @Override
     public String toString() {
-        return "id: " + id + ", name: " + name  ;
+        return "id: " + id + ", name: " + name;
     }
 }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Table, Spinner } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 import api from '../api/client';
+import { formatScore } from '../utils/score';
 
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const initialKeyword = searchParams.get('keyword') || '';
   const initialType = searchParams.get('searchType') || 'all';
@@ -13,11 +16,16 @@ export default function SearchResultPage() {
   const [keyword, setKeyword] = useState(initialKeyword);
   const [searchType, setSearchType] = useState(initialType);
   const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!initialKeyword);
 
   useEffect(() => {
     if (initialKeyword) {
-      fetchResults(initialKeyword, initialType);
+      let cancelled = false;
+      api.get('/search', { params: { keyword: initialKeyword, searchType: initialType } })
+        .then((res) => { if (!cancelled) setVideos(res.data); })
+        .catch((err) => console.error('search failed', err))
+        .finally(() => { if (!cancelled) setLoading(false); });
+      return () => { cancelled = true; };
     }
   }, [initialKeyword, initialType]);
 
@@ -25,7 +33,7 @@ export default function SearchResultPage() {
     setLoading(true);
     api.get('/search', { params: { keyword: kw, searchType: type } })
       .then((res) => setVideos(res.data))
-      .catch((err) => console.error('검색 실패', err))
+      .catch((err) => console.error('search failed', err))
       .finally(() => setLoading(false));
   };
 
@@ -39,36 +47,36 @@ export default function SearchResultPage() {
 
   const mediaTypeLabel = (type) => {
     if (!type) return '-';
-    return type === 'MOVIE' || type.videoType === 'MOVIE' ? '영화' : 'TV SHOW';
+    return type === 'MOVIE' || type.videoType === 'MOVIE' ? t('media.movie') : t('media.tv');
   };
 
   return (
     <Container className="mt-4">
-      <h1 className="mb-4">Movie Storage Search Result</h1>
+      <h1 className="mb-4">{t('search.title')}</h1>
 
       <Form onSubmit={handleSearch} className="mb-4">
         <Row>
           <Col md={2}>
             <Form.Select value={searchType} onChange={(e) => setSearchType(e.target.value)}>
-              <option value="all">전체</option>
-              <optgroup label="작품">
-                <option value="video">작품 전체</option>
-                <option value="movie">영화</option>
-                <option value="drama">TV</option>
+              <option value="all">{t('search.filter.all')}</option>
+              <optgroup label={t('search.filter.works')}>
+                <option value="video">{t('search.filter.worksAll')}</option>
+                <option value="movie">{t('media.movie')}</option>
+                <option value="drama">{t('media.tv')}</option>
               </optgroup>
-              <option value="actor">배우</option>
+              <option value="actor">{t('search.filter.actor')}</option>
             </Form.Select>
           </Col>
           <Col md={9}>
             <Form.Control
               type="text"
-              placeholder="영화, TV 프로그램, 인물 검색.."
+              placeholder={t('home.search.placeholder')}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
             />
           </Col>
           <Col md={1}>
-            <Button variant="primary" type="submit" className="w-100">검색</Button>
+            <Button variant="primary" type="submit" className="w-100">{t('label.search')}</Button>
           </Col>
         </Row>
       </Form>
@@ -79,14 +87,14 @@ export default function SearchResultPage() {
         <Table striped bordered hover responsive>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>제목</th>
-              <th>감독</th>
-              <th>한 줄 소개</th>
-              <th>관람 등급</th>
-              <th>평점</th>
-              <th>타입</th>
-              <th>배우</th>
+              <th>{t('table.id')}</th>
+              <th>{t('table.title')}</th>
+              <th>{t('table.director')}</th>
+              <th>{t('table.summary')}</th>
+              <th>{t('table.ageRating')}</th>
+              <th>{t('table.score')}</th>
+              <th>{t('table.type')}</th>
+              <th>{t('table.cast')}</th>
             </tr>
           </thead>
           <tbody>
@@ -97,7 +105,7 @@ export default function SearchResultPage() {
                 <td>{video.directors}</td>
                 <td>{video.summary}</td>
                 <td>{video.ageRatings}</td>
-                <td>{video.score}</td>
+                <td>{formatScore(video.score)}</td>
                 <td>{mediaTypeLabel(video.mediaType)}</td>
                 <td>
                   {video.castActors?.map((actor, idx) => (
@@ -109,7 +117,7 @@ export default function SearchResultPage() {
               </tr>
             ))}
             {videos.length === 0 && (
-              <tr><td colSpan={8} className="text-center">검색 결과가 없습니다.</td></tr>
+              <tr><td colSpan={8} className="text-center">{t('search.empty')}</td></tr>
             )}
           </tbody>
         </Table>
@@ -117,4 +125,3 @@ export default function SearchResultPage() {
     </Container>
   );
 }
-

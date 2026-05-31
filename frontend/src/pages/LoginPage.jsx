@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginPage({ setUser }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,13 +29,13 @@ export default function LoginPage({ setUser }) {
       const data = await response.json();
 
       if (data.success) {
-        setUser({ username: data.username });
+        setUser({ username: data.username, role: data.role });
         navigate('/');
       } else {
-        setError(data.message || '로그인에 실패했습니다.');
+        setError(data.message || t('error.login.failed'));
       }
-    } catch (err) {
-      setError('로그인 중 오류가 발생했습니다.');
+    } catch {
+      setError(t('login.error.generic'));
     }
   };
 
@@ -41,31 +43,31 @@ export default function LoginPage({ setUser }) {
     <Container className="mt-5 mb-5">
       <Row className="justify-content-center">
         <Col md={6}>
-          <h2 className="mb-4 text-center">로그인</h2>
+          <h2 className="mb-4 text-center">{t('login.title')}</h2>
           {error && <Alert variant="danger">{error}</Alert>}
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3" controlId="username">
-              <Form.Label>ID</Form.Label>
+              <Form.Label>{t('label.username')}</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="ID"
+                placeholder={t('label.username')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
               />
             </Form.Group>
             <Form.Group className="mb-3" controlId="password">
-              <Form.Label>PASSWORD</Form.Label>
+              <Form.Label>{t('label.password')}</Form.Label>
               <Form.Control
                 type="password"
-                placeholder="PASSWORD"
+                placeholder={t('label.password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </Form.Group>
             <div className="text-end">
-              <Button variant="primary" type="submit">로그인</Button>
+              <Button variant="primary" type="submit">{t('label.login')}</Button>
             </div>
           </Form>
         </Col>
@@ -73,4 +75,3 @@ export default function LoginPage({ setUser }) {
     </Container>
   );
 }
-

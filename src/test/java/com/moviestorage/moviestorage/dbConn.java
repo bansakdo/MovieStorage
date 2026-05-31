@@ -1,5 +1,6 @@
 package com.moviestorage.moviestorage;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -8,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 
+@Disabled("수동 DB 연결 확인용 테스트입니다. 자동 테스트에서는 외부 DB 의존성을 제거합니다.")
 public class dbConn {
 
     private static final String DRIVER = "org.mariadb.jdbc.Driver";

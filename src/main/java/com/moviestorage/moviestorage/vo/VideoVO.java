@@ -8,7 +8,9 @@ import org.hibernate.annotations.Comment;
 
 import java.util.List;
 
-//enum media_type { MOVIE, TV }
+/**
+ * 영화/드라마 등 영상 콘텐츠 정보를 저장하는 엔티티다.
+ */
 @Entity(name = "videos")
 @Getter @Setter
 @AllArgsConstructor
@@ -58,40 +60,58 @@ public class VideoVO {
     @Column(length = 30)
     private MediaType mediaType;
 
+    @Comment("개봉 연도")
+    @Column(name = "release_year")
+    private Integer releaseYear;
+
+    @Comment("상영 시간 또는 시즌 정보")
+    @Column(length = 50)
+    private String runtime;
+
+    @Comment("장르")
+    @Column(length = 100)
+    private String genre;
+
+    @Comment("포스터 URL")
+    @Column(name = "poster_url", length = 500)
+    private String posterUrl;
+
+    @Comment("메인 화면 추천 콘텐츠 여부")
+    @Column(nullable = false)
+    private boolean featured;
+
+    /**
+     * 영상 평점을 10점 만점 기준으로 정규화해 반환한다.
+     * 기존 100점 환산값(예: 84)은 8.4로 변환한다.
+     *
+     * @return 10점 만점 기준 평점
+     */
+    public float getScore() {
+        float normalized = score > 10.0f ? score / 10.0f : score;
+        normalized = Math.min(normalized, 10.0f);
+        return Math.round(normalized * 10.0f) / 10.0f;
+    }
+
+    /**
+     * 영상 엔티티의 주요 정보를 문자열로 반환한다.
+     *
+     * @return 영상 요약 문자열
+     */
     @Override
     public String toString() {
-        StringBuffer sb = new StringBuffer();
+        StringBuilder sb = new StringBuilder();
         return sb.append("ID: ").append(id)
                 .append(", title: ").append(title)
                 .append(", directors: ").append(directors)
-//                .append(", castActors: ").append(castActors.toString())
                 .append(", summary: ").append(summary)
                 .append(", overview: ").append(overview)
                 .append(", ageRatings: ").append(ageRatings)
-                .append(", score: ").append(score)
+                .append(", score: ").append(getScore())
                 .append(", mediaType: ").append(mediaType)
+                .append(", releaseYear: ").append(releaseYear)
+                .append(", runtime: ").append(runtime)
+                .append(", genre: ").append(genre)
+                .append(", featured: ").append(featured)
                 .toString();
-//        return String.format("ID: %d, title: {}, directors: {}, castActors: {}, summary: {}, overview: {}, ageRatings: {}, score: {}, mediaType: {}",
-//                id, title, directors, castActors.toString(), summary, overview, ageRatings, score, mediaType);
     }
-
-  /*
-
-    public void createActorList() {
-//        String[] actorIdArr = this.casting.split(",");
-//        castActors = new ArrayList<>();
-//        for (String id_actor : actorIdArr) {
-//            String[] id_actor_arr = id_actor.split("_");
-//            ActorVO actor = ActorVO.builder()
-//                    .id(Integer.parseInt(id_actor_arr[0]))
-//                    .name(id_actor_arr[1])
-//                    .build();
-//            castActors.add(actor);
-//        List<ActorVO> actorList = actorList
-        }
-
-    }
-*/
-
-
 }

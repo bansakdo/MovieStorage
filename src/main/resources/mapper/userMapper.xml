@@ -4,26 +4,23 @@
 
 <mapper namespace="com.moviestorage.moviestorage.repository.UserMapper">
 
-    <resultMap id="UserVO" type="com.moviestorage.moviestorage.vo.UserVO">
-        <id     column="id"         property="id"/>
-        <result column="username"   property="username"/>
-        <result column="name"       property="name"/>
-        <result column="age"        property="age"/>
-        <result column="gender"     property="gender"/>
-    </resultMap>
-
-    <select id="selectAllUsers" resultType="UserVO">
+    <select id="selectAllUsers" resultType="com.moviestorage.moviestorage.vo.UserVO">
         SELECT
             id
              , username
              , name
              , age
-             , gender
+             , CASE gender
+                 WHEN 0 THEN 'M'
+                 WHEN 1 THEN 'F'
+                 WHEN 2 THEN 'N'
+               END AS gender
+             , role
         FROM users
     </select>
 
 
-    <select id="isExistUser" parameterType="UserVO" resultType="boolean">
+    <select id="isExistUser" parameterType="com.moviestorage.moviestorage.vo.UserVO" resultType="boolean">
         SELECT IF (count(*) >= 1, 1, 0)
         FROM users
         WHERE 1=1
@@ -33,16 +30,21 @@
             </if>
     </select>
 
-    <select id="retrieveUser" parameterType="String" resultType="UserVO">
+    <select id="retrieveUser" parameterType="String" resultType="com.moviestorage.moviestorage.vo.UserVO">
         SELECT
             id
             , username
             , name
             , age
-            , gender
+            , CASE gender
+                WHEN 0 THEN 'M'
+                WHEN 1 THEN 'F'
+                WHEN 2 THEN 'N'
+              END AS gender
+            , role
         FROM users
         WHERE 1=1
-        AND username = #{username}
+          AND username = #{username}
     </select>
 
 </mapper>

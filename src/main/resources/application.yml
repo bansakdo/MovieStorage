@@ -1,11 +1,9 @@
-
-
-#mybatis:
-#  mapper-locations: classpath:mapper/**/*.xml
-#  configuration:
-#    map-underscore-to-camel-case: true
-#  type-aliases-package: com.moviestorage.moviestorage.vo
-#  type-handlers-package: com.moviestorage.moviestorage.type
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  type-aliases-package: com.moviestorage.moviestorage.vo
+  type-handlers-package: com.moviestorage.moviestorage.type
 
 logging:
   config: classpath:log4j2.yml
@@ -19,19 +17,12 @@ spring:
     remote:
       restart:
         enabled: true
-  security:
-    user:
-      name: ${SECURITY_USER_NAME:user}
-      password: ${SECURITY_USER_PASSWORD:1111}
 
   datasource:
-    # JPA
     driver-class-name: org.mariadb.jdbc.Driver
-    url: ${DB_URL:jdbc:mariadb://localhost:3306/moviestorage}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
 
   jpa:
+    database-platform: org.hibernate.dialect.MariaDBDialect
     hibernate:
 #      ddl-auto: update      # 엔티티 객체를 만들면 알아서 엔티티에 해당하는 테이블 생성
       ddl-auto: update      # 엔티티 객체를 만들면 알아서 엔티티에 해당하는 테이블 생성
@@ -42,6 +33,10 @@ spring:
     properties:
       hibernate:
         format_sql: true    # Hibernate 실행 시, SQL 쿼리를 개행, 들여쓰기를 사용해서 보기 쉽게 변환
+        connection:
+          charSet: UTF-8
+          characterEncoding: utf8mb4
+          useUnicode: true
     show-sql: true          # JPA 실행 시, 해당 쿼리를 콘솔에 출력
 #    generate-ddl: true      # 테이블 자동 생성. vo 수정 시 마다 테이블 새로 생성
 #    database: mysql
@@ -49,3 +44,8 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true

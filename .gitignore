@@ -5,6 +5,7 @@ build/
 ### Secret (민감 정보) ###
 application-secret.yml
 **/application-secret.yml
+WORK_LOG.md
 
 ### Frontend ###
 frontend/node_modules/

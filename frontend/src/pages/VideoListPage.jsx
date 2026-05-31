@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Container, Table, Spinner } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
 import api from '../api/client';
+import { formatScore } from '../utils/score';
 
 export default function VideoListPage() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
   useEffect(() => {
     api.get('/videos')
       .then((res) => setVideos(res.data))
-      .catch((err) => console.error('영상 목록 조회 실패', err))
+      .catch((err) => console.error('video list fetch failed', err))
       .finally(() => setLoading(false));
   }, []);
 
   const mediaTypeLabel = (type) => {
     if (!type) return '-';
-    return type === 'MOVIE' || type.videoType === 'MOVIE' ? '영화' : 'TV SHOW';
+    return type === 'MOVIE' || type.videoType === 'MOVIE' ? t('media.movie') : t('media.tv');
   };
 
   if (loading) {
@@ -28,18 +31,18 @@ export default function VideoListPage() {
 
   return (
     <Container className="mt-4">
-      <h1 className="mb-4">Movie Storage Video List</h1>
+      <h1 className="mb-4">{t('videoList.title')}</h1>
       <Table striped bordered hover responsive>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>제목</th>
-            <th>감독</th>
-            <th>한 줄 소개</th>
-            <th>관람 등급</th>
-            <th>평점</th>
-            <th>타입</th>
-            <th>배우</th>
+            <th>{t('table.id')}</th>
+            <th>{t('table.title')}</th>
+            <th>{t('table.director')}</th>
+            <th>{t('table.summary')}</th>
+            <th>{t('table.ageRating')}</th>
+            <th>{t('table.score')}</th>
+            <th>{t('table.type')}</th>
+            <th>{t('table.cast')}</th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +57,7 @@ export default function VideoListPage() {
                   : video.summary}
               </td>
               <td>{video.ageRatings}</td>
-              <td>{video.score}</td>
+              <td>{formatScore(video.score)}</td>
               <td>{mediaTypeLabel(video.mediaType)}</td>
               <td>
                 {video.castActors?.map((actor, idx) => (
@@ -66,11 +69,10 @@ export default function VideoListPage() {
             </tr>
           ))}
           {videos.length === 0 && (
-            <tr><td colSpan={8} className="text-center">등록된 영상이 없습니다.</td></tr>
+            <tr><td colSpan={8} className="text-center">{t('videoList.empty')}</td></tr>
           )}
         </tbody>
       </Table>
     </Container>
   );
 }
-
